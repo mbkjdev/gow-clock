@@ -1,4 +1,4 @@
-# hours
+# gow-clock
 
 Personal billable-hours logger — log a day in under ten seconds, see how the month is going at a glance. Three screens (Log / Reports / Manage) plus email/password auth. Built from the "Hours" design handoff: React + TypeScript + plain CSS (design tokens as custom properties), Supabase for auth and data, Vercel for hosting.
 
