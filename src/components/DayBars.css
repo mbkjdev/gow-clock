@@ -1,0 +1,38 @@
+.day-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.day-bars__strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 76px;
+}
+
+.day-bars__bar {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.day-bars__bar--today {
+  background: var(--text);
+}
+.day-bars__bar--zero {
+  background: var(--track);
+}
+
+.day-bars__axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted-3);
+}
+
+@media (max-width: 768px) {
+  .day-bars__strip {
+    gap: 3px;
+    height: 70px;
+  }
+}

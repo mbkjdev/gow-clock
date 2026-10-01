@@ -1,0 +1,26 @@
+.limit-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+}
+
+.limit-bar__fill {
+  height: 100%;
+}
+.limit-bar__fill--ok {
+  background: var(--ok);
+  border-radius: 3px;
+}
+.limit-bar__fill--warn {
+  background: var(--warn);
+  border-radius: 3px;
+}
+.limit-bar__fill--over {
+  background: var(--over);
+}
+.limit-bar__fill--excess {
+  background: var(--over-excess);
+}

@@ -1,0 +1,24 @@
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  gap: 2px;
+}
+
+.segmented__item {
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--text-2);
+  padding: 5px 12px;
+  border-radius: 7px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.segmented__item--active {
+  background: var(--text);
+  color: var(--text-inverse);
+  font-weight: 500;
+}

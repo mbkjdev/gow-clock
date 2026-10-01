@@ -1,0 +1,141 @@
+.navbar {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.navbar__wordmark {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.navbar__nav {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.navbar__item {
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 7px;
+  transition: background 120ms ease, color 120ms ease;
+}
+.navbar__item:hover {
+  color: var(--text);
+}
+.navbar__item--active {
+  background: var(--nav-pill);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.navbar__right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.navbar__total {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.navbar__avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: var(--avatar-bg);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar__menu-wrap {
+  position: relative;
+}
+.navbar__menu {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  width: 180px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(37, 26, 77, 0.12);
+}
+.navbar__menu-label {
+  font-size: 11px;
+  color: var(--muted-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.navbar__menu-themes {
+  display: flex;
+  gap: 4px;
+}
+.navbar__menu-theme {
+  flex: 1;
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  border-radius: 7px;
+  font-size: 11px;
+  padding: 5px 0;
+  color: var(--muted-2);
+}
+.navbar__menu-theme--active {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--text-inverse);
+}
+.navbar__menu-signout {
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 12px;
+  color: var(--muted-2);
+  padding: 4px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+.navbar__menu-signout:hover {
+  color: var(--text);
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    gap: 12px;
+    padding: 0 14px;
+  }
+  .navbar__nav {
+    flex: initial;
+    margin-left: auto;
+    background: var(--nav-pill);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 0;
+  }
+  .navbar__item {
+    padding: 5px 12px;
+  }
+  .navbar__item--active {
+    background: var(--surface);
+  }
+  .navbar__total {
+    display: none;
+  }
+}
