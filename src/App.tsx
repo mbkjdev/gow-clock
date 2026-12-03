@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { isConfigured, supabase } from './lib/supabase'
+import { isConfigured, openedFromRecoveryLink, supabase } from './lib/supabase'
 import { useStore } from './lib/store'
 import { thisMonthBounds } from './lib/dates'
 import type { Screen } from './types'
@@ -35,6 +35,8 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('log')
   const [theme, setTheme] = useState<ThemeChoice>(readTheme)
   const { t, locale, setLocale } = useI18n()
+  // True while a password-reset link's session is waiting for a new password.
+  const [recovering, setRecovering] = useState(openedFromRecoveryLink)
 
   useEffect(() => {
     applyTheme(theme)
@@ -56,7 +58,11 @@ export default function App() {
       setSession(data.session)
       setAuthReady(true)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s)
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      if (event === 'SIGNED_OUT') setRecovering(false)
+    })
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -85,6 +91,7 @@ export default function App() {
 
   if (!authReady) return null
   if (!session) return <Auth />
+  if (recovering) return <Auth recovery onRecovered={() => setRecovering(false)} />
 
   const userName =
     (session.user.user_metadata?.name as string | undefined) || session.user.email || 'Me'
