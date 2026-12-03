@@ -8,6 +8,7 @@ import { SegmentedControl } from '../components/SegmentedControl'
 import { StatCard } from '../components/StatCard'
 import { DayBars } from '../components/DayBars'
 import { LimitBar } from '../components/LimitBar'
+import { useI18n } from '../i18n'
 import './Reports.css'
 
 interface Props {
@@ -21,6 +22,7 @@ function periodFor(kind: PeriodKind, prev: Period): Period {
 }
 
 export function Reports({ store }: Props) {
+  const { t } = useI18n()
   const [period, setPeriod] = useState<Period>({ kind: 'thisMonth', ...thisMonthBounds() })
   const [expanded, setExpanded] = useState<Set<string>>(() => {
     try {
@@ -102,9 +104,9 @@ export function Reports({ store }: Props) {
       <div className="reports__toolbar">
         <SegmentedControl
           options={[
-            { value: 'thisMonth', label: 'This month' },
-            { value: 'lastMonth', label: 'Last month' },
-            { value: 'custom', label: 'Custom' },
+            { value: 'thisMonth', label: t.reports.thisMonth },
+            { value: 'lastMonth', label: t.reports.lastMonth },
+            { value: 'custom', label: t.reports.custom },
           ]}
           value={period.kind}
           onChange={(kind) => setPeriod((p) => periodFor(kind, p))}
@@ -116,7 +118,7 @@ export function Reports({ store }: Props) {
             disabled={period.kind !== 'custom'}
             onChange={(e) => setPeriod((p) => ({ ...p, from: e.target.value }))}
           />
-          <span className="reports__range-to">to</span>
+          <span className="reports__range-to">{t.reports.rangeTo}</span>
           <input
             className="input mono reports__date-input"
             value={period.to}
@@ -125,33 +127,33 @@ export function Reports({ store }: Props) {
           />
         </div>
         <button className="btn btn--quiet btn--sm reports__export" onClick={exportCSV}>
-          Export CSV
+          {t.reports.exportCsv}
         </button>
       </div>
 
       <div className="reports__stats">
         <StatCard
-          label="Hours in period"
+          label={t.reports.hoursInPeriod}
           value={formatHours(totals.hoursTotal)}
-          sub={`${totals.daysLogged} of ${totals.workingDays} working days`}
+          sub={t.reports.daysOfWorkingDays(totals.daysLogged, totals.workingDays)}
         />
         {totals.anyRate && (
           <StatCard
-            label="Billable"
+            label={t.reports.billable}
             value={formatMoney(totals.billable)}
-            sub={totals.billableHours > 0 ? `avg ${formatMoneyExact(totals.billable / totals.billableHours)} / h` : '—'}
+            sub={totals.billableHours > 0 ? t.reports.avgPerHour(formatMoneyExact(totals.billable / totals.billableHours)) : '—'}
           />
         )}
         <StatCard
-          label="Daily average"
+          label={t.reports.dailyAverage}
           value={totals.daysLogged > 0 ? formatHours(totals.hoursTotal / totals.daysLogged) : '0.00'}
-          sub="on days logged"
+          sub={t.reports.onDaysLogged}
         />
       </div>
 
       <div className="card reports__per-day">
         <div className="reports__card-head">
-          <span className="reports__card-title">Per day</span>
+          <span className="reports__card-title">{t.reports.perDay}</span>
           <span className="reports__card-caption mono">{formatRange(period.from, period.to)}</span>
         </div>
         <DayBars days={days} highlightDate={today()} />
@@ -170,13 +172,13 @@ export function Reports({ store }: Props) {
                     {isOpen ? '▾' : '▸'}
                   </span>
                   <span className="reports__client-name">{client.name}</span>
-                  {limit === undefined && <span className="reports__no-limit mono">no limit</span>}
+                  {limit === undefined && <span className="reports__no-limit mono">{t.reports.noLimit}</span>}
                   <span className={`reports__client-numbers mono${over ? ' reports__client-numbers--over' : ''}`}>
                     <span className="reports__client-used">{formatHours(used)}</span>
                     {limit !== undefined && (
                       <span className="reports__client-meta">
                         {over
-                          ? ` / ${formatHours(limit)} h · over by ${formatHours(used - limit)}`
+                          ? ` / ${formatHours(limit)} h · ${t.reports.overBy(formatHours(used - limit))}`
                           : ` / ${formatHours(limit)} h · ${Math.round((used / limit) * 100)}%`}
                       </span>
                     )}

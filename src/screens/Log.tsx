@@ -7,6 +7,7 @@ import { DateStepper } from '../components/DateStepper'
 import { ProjectPicker } from '../components/ProjectPicker'
 import { EntryRow } from '../components/EntryRow'
 import { Toast } from '../components/Toast'
+import { useI18n } from '../i18n'
 import './Log.css'
 
 const QUICK_STEPS = [0.25, 0.5, 1]
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function Log({ store, onNavigate }: Props) {
+  const { t } = useI18n()
   const [date, setDate] = useState(today())
   const [projectId, setProjectId] = useState<string | null>(null)
   const [hours, setHours] = useState('')
@@ -128,14 +130,12 @@ export function Log({ store, onNavigate }: Props) {
     return (
       <div className="log">
         <div className="card log__empty">
-          <div className="log__empty-title">Nothing to log against yet</div>
+          <div className="log__empty-title">{t.log.emptyTitle}</div>
           <p className="log__empty-body">
-            {allArchived
-              ? `All ${store.clients.length} of your clients are archived. Restore one in Manage to start logging.`
-              : 'Add a client in Manage and you can log against it straight away. Projects are optional.'}
+            {allArchived ? t.log.emptyAllArchived(store.clients.length) : t.log.emptyNoClients}
           </p>
           <button className="btn btn--primary btn--toolbar" onClick={() => onNavigate('manage')}>
-            Go to Manage
+            {t.log.goToManage}
           </button>
         </div>
       </div>
@@ -153,7 +153,7 @@ export function Log({ store, onNavigate }: Props) {
       >
         <div className="log__date-row">
           <DateStepper value={date} onChange={setDate} />
-          <span className="log__hint mono">Quarter-hour steps</span>
+          <span className="log__hint mono">{t.log.quarterHourSteps}</span>
         </div>
 
         <ProjectPicker
@@ -172,7 +172,7 @@ export function Log({ store, onNavigate }: Props) {
               value={hours}
               placeholder="0.00"
               inputMode="decimal"
-              aria-label="Hours"
+              aria-label={t.log.hours}
               onChange={(e) => {
                 setHours(e.target.value)
                 setInvalid(false)
@@ -192,7 +192,7 @@ export function Log({ store, onNavigate }: Props) {
           </div>
           <div className="log__note-group">
             <label className="field-label" htmlFor="log-note">
-              Note <span className="log__optional">optional</span>
+              {t.common.note} <span className="log__optional">{t.log.optional}</span>
             </label>
             <input
               id="log-note"
@@ -202,9 +202,9 @@ export function Log({ store, onNavigate }: Props) {
             />
           </div>
           <button type="submit" className="btn btn--primary log__submit">
-            <span className="log__submit-desktop">Log · ⏎</span>
+            <span className="log__submit-desktop">{t.log.submit} · ⏎</span>
             <span className="log__submit-mobile">
-              Log{parsedHours !== null ? ` ${formatHours(snapQuarter(parsedHours))} h` : ''}
+              {t.log.submit}{parsedHours !== null ? ` ${formatHours(snapQuarter(parsedHours))} h` : ''}
             </span>
           </button>
         </div>
@@ -217,7 +217,7 @@ export function Log({ store, onNavigate }: Props) {
 
       {dayEntries.length === 0 ? (
         <div className="log__day-empty">
-          <p>No hours logged for {formatShort(date)}.</p>
+          <p>{t.log.noHoursFor(formatShort(date))}</p>
           <span className="mono log__day-empty-zero">0.00 h</span>
         </div>
       ) : (
@@ -247,7 +247,7 @@ export function Log({ store, onNavigate }: Props) {
         </div>
       )}
 
-      {deleted && <Toast message="Entry deleted" actionLabel="Undo" onAction={handleUndo} />}
+      {deleted && <Toast message={t.log.entryDeleted} actionLabel={t.common.undo} onAction={handleUndo} />}
     </div>
   )
 }

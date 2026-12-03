@@ -9,6 +9,7 @@ import { Auth } from './screens/Auth'
 import { Log } from './screens/Log'
 import { Reports } from './screens/Reports'
 import { Manage } from './screens/Manage'
+import { useI18n } from './i18n'
 import './App.css'
 
 function applyTheme(choice: ThemeChoice) {
@@ -33,6 +34,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false)
   const [screen, setScreen] = useState<Screen>('log')
   const [theme, setTheme] = useState<ThemeChoice>(readTheme)
+  const { t, locale, setLocale } = useI18n()
 
   useEffect(() => {
     applyTheme(theme)
@@ -96,12 +98,14 @@ export default function App() {
         userName={userName}
         theme={theme}
         onThemeChange={setTheme}
+        locale={locale}
+        onLocaleChange={setLocale}
         onSignOut={() => supabase.auth.signOut()}
       />
       <main className="app__main">
         {store.error && <div className="app__error">{store.error}</div>}
         {store.loading ? (
-          <div className="app__loading mono">Loading…</div>
+          <div className="app__loading mono">{t.common.loading}</div>
         ) : screen === 'log' ? (
           <Log store={store} onNavigate={setScreen} />
         ) : screen === 'reports' ? (

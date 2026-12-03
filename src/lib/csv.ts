@@ -1,4 +1,5 @@
 import type { Client, Entry, Project } from '../types'
+import { messages } from '../i18n'
 
 function escapeCell(v: string): string {
   return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
@@ -7,7 +8,7 @@ function escapeCell(v: string): string {
 export function entriesToCSV(entries: Entry[], projects: Project[], clients: Client[]): string {
   const projectById = new Map(projects.map((p) => [p.id, p]))
   const clientById = new Map(clients.map((c) => [c.id, c]))
-  const rows = [['date', 'client', 'project', 'hours', 'note', 'rate', 'amount']]
+  const rows = [[...messages().csv.headers]]
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date))
   for (const e of sorted) {
     const project = projectById.get(e.projectId)

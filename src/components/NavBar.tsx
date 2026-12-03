@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Screen } from '../types'
 import { formatHours, initials } from '../lib/format'
+import { LOCALES, useI18n, type Locale } from '../i18n'
 import './NavBar.css'
 
-const SCREENS: { id: Screen; label: string }[] = [
-  { id: 'log', label: 'Log' },
-  { id: 'reports', label: 'Reports' },
-  { id: 'manage', label: 'Manage' },
-]
+const SCREENS: Screen[] = ['log', 'reports', 'manage']
 
 export type ThemeChoice = 'light' | 'dark' | 'system'
 
@@ -18,10 +15,24 @@ interface Props {
   userName: string
   theme: ThemeChoice
   onThemeChange: (t: ThemeChoice) => void
+  locale: Locale
+  onLocaleChange: (l: Locale) => void
   onSignOut: () => void
 }
 
-export function NavBar({ active, onNavigate, monthTotal, userName, theme, onThemeChange, onSignOut }: Props) {
+export function NavBar({
+  active,
+  onNavigate,
+  monthTotal,
+  userName,
+  theme,
+  onThemeChange,
+  locale,
+  onLocaleChange,
+  onSignOut,
+}: Props) {
+  const { t } = useI18n()
+  const themeLabel = { light: t.nav.themeLight, dark: t.nav.themeDark, system: t.nav.themeSystem }
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -38,37 +49,50 @@ export function NavBar({ active, onNavigate, monthTotal, userName, theme, onThem
     <header className="navbar">
       <span className="navbar__wordmark mono">hours</span>
 
-      <nav className="navbar__nav" aria-label="Main">
+      <nav className="navbar__nav" aria-label={t.nav.main}>
         {SCREENS.map((s) => (
           <button
-            key={s.id}
-            className={`navbar__item${active === s.id ? ' navbar__item--active' : ''}`}
-            onClick={() => onNavigate(s.id)}
+            key={s}
+            className={`navbar__item${active === s ? ' navbar__item--active' : ''}`}
+            onClick={() => onNavigate(s)}
           >
-            {s.label}
+            {t.nav[s]}
           </button>
         ))}
       </nav>
 
       <div className="navbar__right">
-        <span className="navbar__total mono" title="Logged this month">
+        <span className="navbar__total mono" title={t.nav.loggedThisMonth}>
           {formatHours(monthTotal)} h
         </span>
         <div className="navbar__menu-wrap" ref={menuRef}>
-          <button className="navbar__avatar" onClick={() => setMenuOpen((o) => !o)} aria-label="Account menu">
+          <button className="navbar__avatar" onClick={() => setMenuOpen((o) => !o)} aria-label={t.nav.accountMenu}>
             {initials(userName) || '?'}
           </button>
           {menuOpen && (
             <div className="navbar__menu card">
-              <div className="navbar__menu-label">Theme</div>
+              <div className="navbar__menu-label">{t.nav.theme}</div>
               <div className="navbar__menu-themes">
-                {(['light', 'dark', 'system'] as const).map((t) => (
+                {(['light', 'dark', 'system'] as const).map((choice) => (
                   <button
-                    key={t}
-                    className={`navbar__menu-theme${theme === t ? ' navbar__menu-theme--active' : ''}`}
-                    onClick={() => onThemeChange(t)}
+                    key={choice}
+                    className={`navbar__menu-theme${theme === choice ? ' navbar__menu-theme--active' : ''}`}
+                    onClick={() => onThemeChange(choice)}
                   >
-                    {t[0].toUpperCase() + t.slice(1)}
+                    {themeLabel[choice]}
+                  </button>
+                ))}
+              </div>
+              <div className="navbar__menu-label">{t.nav.language}</div>
+              <div className="navbar__menu-themes">
+                {LOCALES.map((l) => (
+                  <button
+                    key={l.id}
+                    lang={l.id}
+                    className={`navbar__menu-theme${locale === l.id ? ' navbar__menu-theme--active' : ''}`}
+                    onClick={() => onLocaleChange(l.id)}
+                  >
+                    {l.label}
                   </button>
                 ))}
               </div>
@@ -79,7 +103,7 @@ export function NavBar({ active, onNavigate, monthTotal, userName, theme, onThem
                   onSignOut()
                 }}
               >
-                Sign out
+                {t.nav.signOut}
               </button>
             </div>
           )}

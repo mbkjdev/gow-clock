@@ -45,4 +45,5 @@ Then add your Vercel URL to Supabase → Authentication → URL Configuration �
 - Hours snap to quarter-hour steps on blur; free typing accepts any decimal.
 - Deleting an entry is immediate with a 6-second Undo toast; only "Delete everything" (Manage) asks for confirmation.
 - Theme follows the system with a manual override (avatar menu), persisted in `localStorage`.
-- Currency is `£` per the design — change `src/lib/format.ts` to swap locale.
+- English and Latin American Spanish: copy lives in `src/i18n/en.ts` / `es.ts` (same keys, type-checked). Language follows the browser, with a manual switch in the avatar menu and on the sign-in screen, persisted in `localStorage`.
+- Amounts are US dollars (`$`, shown as `US$` in Spanish) — see `src/lib/format.ts`. A per-user currency setting is planned.
