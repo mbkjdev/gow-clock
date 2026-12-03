@@ -2,17 +2,24 @@ export function formatHours(n: number): string {
   return n.toFixed(2)
 }
 
-const gbp = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 })
-const gbpExact = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+import { getLocale, intlTag } from '../i18n'
 
-/** '£9,240' — whole pounds for stat cards and breakdown rows. */
-export function formatMoney(n: number): string {
-  return `£${gbp.format(Math.round(n))}`
+// Amounts are US dollars for now (a per-user currency setting comes later).
+// Spanish shows 'US$' so it can't be read as a local peso '$'.
+export function currencySymbol(): string {
+  return getLocale() === 'es' ? 'US$' : '$'
 }
 
-/** '£78.14' — exact, for rates and averages. */
+/** '$9,240' — whole dollars for stat cards and breakdown rows. */
+export function formatMoney(n: number): string {
+  const num = new Intl.NumberFormat(intlTag(), { maximumFractionDigits: 0 }).format(Math.round(n))
+  return `${currencySymbol()}${num}`
+}
+
+/** '$78.14' — exact, for rates and averages. */
 export function formatMoneyExact(n: number): string {
-  return `£${gbpExact.format(n)}`
+  const num = new Intl.NumberFormat(intlTag(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
+  return `${currencySymbol()}${num}`
 }
 
 /** Snap to the nearest quarter hour. */

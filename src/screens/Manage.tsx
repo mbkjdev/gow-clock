@@ -3,6 +3,8 @@ import type { Store } from '../lib/store'
 import type { Client, Project } from '../types'
 import { entriesToCSV, downloadCSV } from '../lib/csv'
 import { today } from '../lib/dates'
+import { currencySymbol } from '../lib/format'
+import { useI18n } from '../i18n'
 import './Manage.css'
 
 interface Props {
@@ -59,13 +61,14 @@ function NameInput({ value, onCommit, className }: { value: string; onCommit: (v
 }
 
 function ProjectRow({ project, store }: { project: Project; store: Store }) {
+  const { t } = useI18n()
   if (project.archived) {
     return (
       <div className="manage__project-row manage__project-row--archived">
         <span className="manage__project-name manage__project-name--struck">{project.name}</span>
-        <span className="mono manage__archived-tag">archived</span>
+        <span className="mono manage__archived-tag">{t.manage.archivedTag}</span>
         <button className="link-action" onClick={() => store.updateProject(project.id, { archived: false })}>
-          Restore
+          {t.common.restore}
         </button>
       </div>
     )
@@ -78,18 +81,19 @@ function ProjectRow({ project, store }: { project: Project; store: Store }) {
         onCommit={(name) => store.updateProject(project.id, { name })}
       />
       <NumberCell
-        label="Rate £/h"
+        label={t.manage.rate(currencySymbol())}
         value={project.rate}
         onCommit={(rate) => store.updateProject(project.id, { rate })}
       />
       <button className="link-action" onClick={() => store.updateProject(project.id, { archived: true })}>
-        Archive
+        {t.common.archive}
       </button>
     </div>
   )
 }
 
 function ClientCard({ client, store, showArchived }: { client: Client; store: Store; showArchived: boolean }) {
+  const { t } = useI18n()
   const [addingProject, setAddingProject] = useState(false)
   const [newProject, setNewProject] = useState('')
   const projects = store.projects.filter(
@@ -112,7 +116,7 @@ function ClientCard({ client, store, showArchived }: { client: Client; store: St
           onCommit={(name) => store.updateClient(client.id, { name })}
         />
         <NumberCell
-          label="Monthly limit"
+          label={t.manage.monthlyLimit}
           value={client.monthlyLimit}
           onCommit={(monthlyLimit) => store.updateClient(client.id, { monthlyLimit })}
         />
@@ -120,7 +124,7 @@ function ClientCard({ client, store, showArchived }: { client: Client; store: St
           className="link-action"
           onClick={() => store.updateClient(client.id, { archived: !client.archived })}
         >
-          {client.archived ? 'Restore' : 'Archive'}
+          {client.archived ? t.common.restore : t.common.archive}
         </button>
       </div>
       {projects.map((p) => (
@@ -131,7 +135,7 @@ function ClientCard({ client, store, showArchived }: { client: Client; store: St
           <input
             autoFocus
             className="input"
-            placeholder="Project name"
+            placeholder={t.manage.projectName}
             value={newProject}
             onChange={(e) => setNewProject(e.target.value)}
             onBlur={commitProject}
@@ -146,7 +150,7 @@ function ClientCard({ client, store, showArchived }: { client: Client; store: St
         </div>
       ) : (
         <button className="manage__add-project link-action" onClick={() => setAddingProject(true)}>
-          + Add project
+          {t.manage.addProjectPlus}
         </button>
       )}
     </div>
@@ -154,6 +158,7 @@ function ClientCard({ client, store, showArchived }: { client: Client; store: St
 }
 
 export function Manage({ store }: Props) {
+  const { t } = useI18n()
   const [showArchived, setShowArchived] = useState(false)
   const [addingClient, setAddingClient] = useState(false)
   const [newClient, setNewClient] = useState('')
@@ -175,16 +180,14 @@ export function Manage({ store }: Props) {
   }
 
   const deleteEverything = async () => {
-    const confirmed = window.confirm(
-      'Delete everything? This permanently removes all clients, projects and logged entries.',
-    )
+    const confirmed = window.confirm(t.manage.confirmDeleteEverything)
     if (confirmed) await store.deleteEverything()
   }
 
   return (
     <div className="manage">
       <div className="manage__head">
-        <span className="manage__title">Clients &amp; projects</span>
+        <span className="manage__title">{t.manage.title}</span>
         <div className="manage__head-actions">
           <label className="manage__show-archived">
             <input
@@ -192,10 +195,10 @@ export function Manage({ store }: Props) {
               checked={showArchived}
               onChange={(e) => setShowArchived(e.target.checked)}
             />
-            Show archived
+            {t.manage.showArchived}
           </label>
           <button className="link-action link-action--underline" onClick={() => setAddingClient(true)}>
-            Add client
+            {t.manage.addClient}
           </button>
         </div>
       </div>
@@ -209,7 +212,7 @@ export function Manage({ store }: Props) {
           <input
             autoFocus
             className="input"
-            placeholder="Client name"
+            placeholder={t.manage.clientName}
             value={newClient}
             onChange={(e) => setNewClient(e.target.value)}
             onBlur={commitClient}
@@ -224,18 +227,18 @@ export function Manage({ store }: Props) {
         </div>
       ) : (
         <button className="manage__add-client" onClick={() => setAddingClient(true)}>
-          + Add client
+          {t.manage.addClientPlus}
         </button>
       )}
 
       <div className="manage__data">
-        <span className="manage__data-title">Data</span>
+        <span className="manage__data-title">{t.manage.data}</span>
         <div className="manage__data-actions">
           <button className="btn btn--quiet btn--toolbar" onClick={exportAll}>
-            Export all entries (CSV)
+            {t.manage.exportAll}
           </button>
           <button className="btn btn--danger btn--toolbar" onClick={deleteEverything}>
-            Delete everything
+            {t.manage.deleteEverything}
           </button>
         </div>
       </div>

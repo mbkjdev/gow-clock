@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
+import { LOCALES, useI18n } from '../i18n'
 import './Auth.css'
 
 export function Auth() {
@@ -10,6 +11,11 @@ export function Auth() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const { t, locale, setLocale } = useI18n()
+
+  // Supabase returns English messages; map the common codes to our copy.
+  const authError = (err: { code?: string; message: string }) =>
+    (err.code && t.auth.errors[err.code]) || t.auth.errors.generic
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -18,15 +24,15 @@ export function Auth() {
     setNotice(null)
     if (mode === 'signin') {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) setError(error.message)
+      if (error) setError(authError(error))
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { data: { name } },
       })
-      if (error) setError(error.message)
-      else if (!data.session) setNotice('Check your email to confirm your account, then sign in.')
+      if (error) setError(authError(error))
+      else if (!data.session) setNotice(t.auth.checkEmail)
     }
     setBusy(false)
   }
@@ -36,18 +42,18 @@ export function Auth() {
       <form className="auth__form" onSubmit={submit}>
         <div className="auth__brand">
           <span className="auth__wordmark mono">hours</span>
-          <span className="auth__sub">Personal billable-hours log</span>
+          <span className="auth__sub">{t.auth.tagline}</span>
         </div>
 
         <div className="auth__fields">
           {mode === 'signup' && (
             <label className="auth__field">
-              <span className="field-label">Name</span>
+              <span className="field-label">{t.auth.name}</span>
               <input className="input auth__input" value={name} onChange={(e) => setName(e.target.value)} required />
             </label>
           )}
           <label className="auth__field">
-            <span className="field-label">Email</span>
+            <span className="field-label">{t.auth.email}</span>
             <input
               className="input auth__input"
               type="email"
@@ -57,7 +63,7 @@ export function Auth() {
             />
           </label>
           <label className="auth__field">
-            <span className="field-label">Password</span>
+            <span className="field-label">{t.auth.password}</span>
             <input
               className="input auth__input"
               type="password"
@@ -73,7 +79,7 @@ export function Auth() {
         {notice && <p className="auth__notice">{notice}</p>}
 
         <button className="btn btn--primary auth__submit" type="submit" disabled={busy}>
-          {mode === 'signin' ? 'Sign in' : 'Create account'}
+          {mode === 'signin' ? t.auth.signIn : t.auth.createAccount}
         </button>
 
         <button
@@ -85,8 +91,22 @@ export function Auth() {
             setNotice(null)
           }}
         >
-          {mode === 'signin' ? 'No account? Create one' : 'Have an account? Sign in'}
+          {mode === 'signin' ? t.auth.toSignUp : t.auth.toSignIn}
         </button>
+
+        <div className="auth__langs">
+          {LOCALES.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              lang={l.id}
+              className={`auth__switch${locale === l.id ? ' auth__lang--active' : ''}`}
+              onClick={() => setLocale(l.id)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
       </form>
     </div>
   )

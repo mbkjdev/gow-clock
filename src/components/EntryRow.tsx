@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Client, Entry, Project } from '../types'
 import { formatHours, parseHours, snapQuarter } from '../lib/format'
+import { useI18n } from '../i18n'
 import './EntryRow.css'
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function EntryRow({ entry, project, client, projects, clients, editing, onEdit, onSave, onCancel, onDelete }: Props) {
+  const { t } = useI18n()
   const [draftProjectId, setDraftProjectId] = useState(entry.projectId)
   const [draftNote, setDraftNote] = useState(entry.note ?? '')
   const [draftHours, setDraftHours] = useState(formatHours(entry.hours))
@@ -65,7 +67,7 @@ export function EntryRow({ entry, project, client, projects, clients, editing, o
         <input
           className="input entry-row__note-input"
           value={draftNote}
-          placeholder="Note"
+          placeholder={t.common.note}
           onChange={(e) => setDraftNote(e.target.value)}
         />
         <input
@@ -80,7 +82,7 @@ export function EntryRow({ entry, project, client, projects, clients, editing, o
         />
         <div className="entry-row__actions">
           <button className="btn btn--primary btn--row" onClick={save}>
-            Save
+            {t.common.save}
           </button>
           <button className="btn btn--quiet btn--row" onClick={onCancel}>
             Esc
@@ -100,10 +102,10 @@ export function EntryRow({ entry, project, client, projects, clients, editing, o
       <div className="entry-row__hours mono">{formatHours(entry.hours)}</div>
       <div className="entry-row__actions entry-row__actions--quiet">
         <button className="link-action" onClick={onEdit}>
-          Edit
+          {t.common.edit}
         </button>
         <button className="link-action link-action--danger" onClick={onDelete}>
-          Delete
+          {t.common.delete}
         </button>
       </div>
     </div>

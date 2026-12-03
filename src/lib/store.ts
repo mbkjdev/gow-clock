@@ -2,6 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import type { Client, Entry, Project } from '../types'
 
+export const DEFAULT_PROJECT_NAME = 'General'
+/** Placeholder id for a client's not-yet-created default project. */
+export const DEFAULT_PROJECT_PREFIX = 'default:'
+
 interface ClientRow {
   id: string
   name: string
@@ -63,6 +67,8 @@ export interface Store {
   addClient: (name: string) => Promise<void>
   updateClient: (id: string, patch: { name?: string; monthlyLimit?: number | null; archived?: boolean }) => Promise<void>
   addProject: (clientId: string, name: string) => Promise<void>
+  /** Creates the client's "General" project (or returns the existing active one) and returns its id. */
+  ensureDefaultProject: (clientId: string) => Promise<string>
   updateProject: (id: string, patch: { name?: string; rate?: number | null; archived?: boolean }) => Promise<void>
   deleteEverything: () => Promise<void>
 }
@@ -180,6 +186,25 @@ export function useStore(userId: string | null): Store {
     setProjects((prev) => [...prev, toProject(data as ProjectRow)])
   }, [])
 
+  const ensureDefaultProject: Store['ensureDefaultProject'] = useCallback(
+    async (clientId) => {
+      const existing = projects.find(
+        (p) => p.clientId === clientId && !p.archived && p.name === DEFAULT_PROJECT_NAME,
+      )
+      if (existing) return existing.id
+      const { data, error } = await supabase
+        .from('projects')
+        .insert({ client_id: clientId, name: DEFAULT_PROJECT_NAME })
+        .select()
+        .single()
+      if (error) fail(error.message)
+      const created = toProject(data as ProjectRow)
+      setProjects((prev) => [...prev, created])
+      return created.id
+    },
+    [projects],
+  )
+
   const updateProject: Store['updateProject'] = useCallback(async (id, patch) => {
     const row: Record<string, unknown> = {}
     if (patch.name !== undefined) row.name = patch.name
@@ -223,6 +248,7 @@ export function useStore(userId: string | null): Store {
     addClient,
     updateClient,
     addProject,
+    ensureDefaultProject,
     updateProject,
     deleteEverything,
   }

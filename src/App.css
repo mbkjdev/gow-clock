@@ -1,4 +1,7 @@
 .app {
+  /* One page column for the header and every screen. */
+  --page-max: 980px;
+  --page-pad: 32px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -6,9 +9,9 @@
 
 .app__main {
   width: 100%;
-  max-width: 980px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 28px 24px 56px;
+  padding: 28px var(--page-pad) 56px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -58,7 +61,10 @@
 }
 
 @media (max-width: 768px) {
+  .app {
+    --page-pad: 14px;
+  }
   .app__main {
-    padding: 14px 14px 56px;
+    padding-top: 14px;
   }
 }

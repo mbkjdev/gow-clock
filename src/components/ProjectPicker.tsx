@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Client, Project } from '../types'
+import { useI18n } from '../i18n'
 import './ProjectPicker.css'
 
 interface Props {
@@ -34,6 +35,7 @@ function Chip({
  * to the full list grouped by client. No searchable dropdown.
  */
 export function ProjectPicker({ projects, clients, recentIds, value, onChange }: Props) {
+  const { t } = useI18n()
   const [showAll, setShowAll] = useState(false)
   const clientById = useMemo(() => new Map(clients.map((c) => [c.id, c])), [clients])
 
@@ -64,8 +66,8 @@ export function ProjectPicker({ projects, clients, recentIds, value, onChange }:
   return (
     <div className="project-picker">
       <div className="project-picker__label-row">
-        <span className="field-label">Project</span>
-        <span className="project-picker__hint mono">recent first</span>
+        <span className="field-label">{t.picker.project}</span>
+        <span className="project-picker__hint mono">{t.picker.recentFirst}</span>
       </div>
 
       {!showAll ? (
@@ -81,7 +83,7 @@ export function ProjectPicker({ projects, clients, recentIds, value, onChange }:
           ))}
           {hiddenCount > 0 && (
             <button className="project-chip project-chip--dashed" onClick={() => setShowAll(true)}>
-              <span className="project-chip__name">All projects ({projects.length})</span>
+              <span className="project-chip__name">{t.picker.allProjects(projects.length)}</span>
             </button>
           )}
         </div>
@@ -107,7 +109,7 @@ export function ProjectPicker({ projects, clients, recentIds, value, onChange }:
             </div>
           ))}
           <button className="link-action" onClick={() => setShowAll(false)}>
-            Show recent only
+            {t.picker.showRecentOnly}
           </button>
         </div>
       )}

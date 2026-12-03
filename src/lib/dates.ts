@@ -1,7 +1,14 @@
 // All dates are plain 'YYYY-MM-DD' strings — no timezone handling anywhere.
+import { intlTag } from '../i18n'
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+// Day and month names come from Intl in the current language; the order
+// stays 'Wed 27 Aug' / 'mié 27 ago' as in the design.
+function dayName(d: Date): string {
+  return new Intl.DateTimeFormat(intlTag(), { weekday: 'short' }).format(d).replace(/\.$/, '')
+}
+function monthName(d: Date): string {
+  return new Intl.DateTimeFormat(intlTag(), { month: 'short' }).format(d).replace(/\.$/, '')
+}
 
 export function toISO(d: Date): string {
   const y = d.getFullYear()
@@ -28,7 +35,7 @@ export function addDays(iso: string, days: number): string {
 /** 'Wed 27 Aug' */
 export function formatShort(iso: string): string {
   const d = fromISO(iso)
-  return `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`
+  return `${dayName(d)} ${d.getDate()} ${monthName(d)}`
 }
 
 /** '1–31 Aug' style range caption */
@@ -36,9 +43,9 @@ export function formatRange(from: string, to: string): string {
   const a = fromISO(from)
   const b = fromISO(to)
   if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) {
-    return `${a.getDate()}–${b.getDate()} ${MONTH_NAMES[b.getMonth()]}`
+    return `${a.getDate()}–${b.getDate()} ${monthName(b)}`
   }
-  return `${a.getDate()} ${MONTH_NAMES[a.getMonth()]} – ${b.getDate()} ${MONTH_NAMES[b.getMonth()]}`
+  return `${a.getDate()} ${monthName(a)} – ${b.getDate()} ${monthName(b)}`
 }
 
 export function monthBounds(ref: Date): { from: string; to: string } {

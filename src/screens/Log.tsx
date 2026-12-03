@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Store } from '../lib/store'
-import type { Screen } from '../types'
+import { DEFAULT_PROJECT_NAME, DEFAULT_PROJECT_PREFIX, type Store } from '../lib/store'
+import type { Project, Screen } from '../types'
 import { formatShort, today } from '../lib/dates'
 import { formatHours, parseHours, snapQuarter } from '../lib/format'
 import { DateStepper } from '../components/DateStepper'
 import { ProjectPicker } from '../components/ProjectPicker'
 import { EntryRow } from '../components/EntryRow'
 import { Toast } from '../components/Toast'
+import { useI18n } from '../i18n'
 import './Log.css'
 
 const QUICK_STEPS = [0.25, 0.5, 1]
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function Log({ store, onNavigate }: Props) {
+  const { t } = useI18n()
   const [date, setDate] = useState(today())
   const [projectId, setProjectId] = useState<string | null>(null)
   const [hours, setHours] = useState('')
@@ -32,6 +34,23 @@ export function Log({ store, onNavigate }: Props) {
   const visibleProjects = useMemo(
     () => activeProjects.filter((p) => activeClients.some((c) => c.id === p.clientId)),
     [activeProjects, activeClients],
+  )
+  // Clients with no active project get a placeholder "General" option; the real
+  // project is created the first time hours are logged against it.
+  const pickableProjects = useMemo<Project[]>(
+    () => [
+      ...visibleProjects,
+      ...activeClients
+        .filter((c) => !visibleProjects.some((p) => p.clientId === c.id))
+        .map((c) => ({
+          id: DEFAULT_PROJECT_PREFIX + c.id,
+          clientId: c.id,
+          name: DEFAULT_PROJECT_NAME,
+          archived: false,
+          createdAt: c.createdAt,
+        })),
+    ],
+    [visibleProjects, activeClients],
   )
 
   // Last 6 distinct project ids by entry date desc.
@@ -75,7 +94,12 @@ export function Log({ store, onNavigate }: Props) {
       hoursRef.current?.focus()
       return
     }
-    await store.addEntry({ date, projectId, hours: snapQuarter(h), note: note.trim() || undefined })
+    let targetId = projectId
+    if (targetId.startsWith(DEFAULT_PROJECT_PREFIX)) {
+      targetId = await store.ensureDefaultProject(targetId.slice(DEFAULT_PROJECT_PREFIX.length))
+      setProjectId(targetId)
+    }
+    await store.addEntry({ date, projectId: targetId, hours: snapQuarter(h), note: note.trim() || undefined })
     setHours('')
     setNote('')
     setInvalid(false)
@@ -101,16 +125,17 @@ export function Log({ store, onNavigate }: Props) {
 
   const parsedHours = parseHours(hours)
 
-  if (visibleProjects.length === 0 && !store.loading) {
+  if (activeClients.length === 0 && !store.loading) {
+    const allArchived = store.clients.length > 0
     return (
       <div className="log">
         <div className="card log__empty">
-          <div className="log__empty-title">Nothing to log against yet</div>
+          <div className="log__empty-title">{t.log.emptyTitle}</div>
           <p className="log__empty-body">
-            Add a client and at least one project in Manage, then this screen becomes a ten-second habit.
+            {allArchived ? t.log.emptyAllArchived(store.clients.length) : t.log.emptyNoClients}
           </p>
           <button className="btn btn--primary btn--toolbar" onClick={() => onNavigate('manage')}>
-            Go to Manage
+            {t.log.goToManage}
           </button>
         </div>
       </div>
@@ -128,11 +153,11 @@ export function Log({ store, onNavigate }: Props) {
       >
         <div className="log__date-row">
           <DateStepper value={date} onChange={setDate} />
-          <span className="log__hint mono">Quarter-hour steps</span>
+          <span className="log__hint mono">{t.log.quarterHourSteps}</span>
         </div>
 
         <ProjectPicker
-          projects={visibleProjects}
+          projects={pickableProjects}
           clients={activeClients}
           recentIds={recentIds}
           value={projectId}
@@ -147,7 +172,7 @@ export function Log({ store, onNavigate }: Props) {
               value={hours}
               placeholder="0.00"
               inputMode="decimal"
-              aria-label="Hours"
+              aria-label={t.log.hours}
               onChange={(e) => {
                 setHours(e.target.value)
                 setInvalid(false)
@@ -167,7 +192,7 @@ export function Log({ store, onNavigate }: Props) {
           </div>
           <div className="log__note-group">
             <label className="field-label" htmlFor="log-note">
-              Note <span className="log__optional">optional</span>
+              {t.common.note} <span className="log__optional">{t.log.optional}</span>
             </label>
             <input
               id="log-note"
@@ -177,9 +202,9 @@ export function Log({ store, onNavigate }: Props) {
             />
           </div>
           <button type="submit" className="btn btn--primary log__submit">
-            <span className="log__submit-desktop">Log · ⏎</span>
+            <span className="log__submit-desktop">{t.log.submit} · ⏎</span>
             <span className="log__submit-mobile">
-              Log{parsedHours !== null ? ` ${formatHours(snapQuarter(parsedHours))} h` : ''}
+              {t.log.submit}{parsedHours !== null ? ` ${formatHours(snapQuarter(parsedHours))} h` : ''}
             </span>
           </button>
         </div>
@@ -192,7 +217,7 @@ export function Log({ store, onNavigate }: Props) {
 
       {dayEntries.length === 0 ? (
         <div className="log__day-empty">
-          <p>No hours logged for {formatShort(date)}.</p>
+          <p>{t.log.noHoursFor(formatShort(date))}</p>
           <span className="mono log__day-empty-zero">0.00 h</span>
         </div>
       ) : (
@@ -222,7 +247,7 @@ export function Log({ store, onNavigate }: Props) {
         </div>
       )}
 
-      {deleted && <Toast message="Entry deleted" actionLabel="Undo" onAction={handleUndo} />}
+      {deleted && <Toast message={t.log.entryDeleted} actionLabel={t.common.undo} onAction={handleUndo} />}
     </div>
   )
 }
