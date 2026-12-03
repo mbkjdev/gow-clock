@@ -1,14 +1,20 @@
 .navbar {
-  height: 56px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 0 24px;
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+/* Contents share the page column with .app__main; the bar itself spans the window. */
+.navbar__inner {
+  height: 56px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-pad);
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
 .navbar__wordmark {
@@ -117,9 +123,8 @@
 }
 
 @media (max-width: 768px) {
-  .navbar {
+  .navbar__inner {
     gap: 12px;
-    padding: 0 14px;
   }
   .navbar__nav {
     flex: initial;
