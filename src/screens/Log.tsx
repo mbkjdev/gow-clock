@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Store } from '../lib/store'
-import type { Screen } from '../types'
+import { DEFAULT_PROJECT_NAME, DEFAULT_PROJECT_PREFIX, type Store } from '../lib/store'
+import type { Project, Screen } from '../types'
 import { formatShort, today } from '../lib/dates'
 import { formatHours, parseHours, snapQuarter } from '../lib/format'
 import { DateStepper } from '../components/DateStepper'
@@ -32,6 +32,23 @@ export function Log({ store, onNavigate }: Props) {
   const visibleProjects = useMemo(
     () => activeProjects.filter((p) => activeClients.some((c) => c.id === p.clientId)),
     [activeProjects, activeClients],
+  )
+  // Clients with no active project get a placeholder "General" option; the real
+  // project is created the first time hours are logged against it.
+  const pickableProjects = useMemo<Project[]>(
+    () => [
+      ...visibleProjects,
+      ...activeClients
+        .filter((c) => !visibleProjects.some((p) => p.clientId === c.id))
+        .map((c) => ({
+          id: DEFAULT_PROJECT_PREFIX + c.id,
+          clientId: c.id,
+          name: DEFAULT_PROJECT_NAME,
+          archived: false,
+          createdAt: c.createdAt,
+        })),
+    ],
+    [visibleProjects, activeClients],
   )
 
   // Last 6 distinct project ids by entry date desc.
@@ -75,7 +92,12 @@ export function Log({ store, onNavigate }: Props) {
       hoursRef.current?.focus()
       return
     }
-    await store.addEntry({ date, projectId, hours: snapQuarter(h), note: note.trim() || undefined })
+    let targetId = projectId
+    if (targetId.startsWith(DEFAULT_PROJECT_PREFIX)) {
+      targetId = await store.ensureDefaultProject(targetId.slice(DEFAULT_PROJECT_PREFIX.length))
+      setProjectId(targetId)
+    }
+    await store.addEntry({ date, projectId: targetId, hours: snapQuarter(h), note: note.trim() || undefined })
     setHours('')
     setNote('')
     setInvalid(false)
@@ -101,13 +123,16 @@ export function Log({ store, onNavigate }: Props) {
 
   const parsedHours = parseHours(hours)
 
-  if (visibleProjects.length === 0 && !store.loading) {
+  if (activeClients.length === 0 && !store.loading) {
+    const allArchived = store.clients.length > 0
     return (
       <div className="log">
         <div className="card log__empty">
           <div className="log__empty-title">Nothing to log against yet</div>
           <p className="log__empty-body">
-            Add a client and at least one project in Manage, then this screen becomes a ten-second habit.
+            {allArchived
+              ? `All ${store.clients.length} of your clients are archived. Restore one in Manage to start logging.`
+              : 'Add a client in Manage and you can log against it straight away. Projects are optional.'}
           </p>
           <button className="btn btn--primary btn--toolbar" onClick={() => onNavigate('manage')}>
             Go to Manage
@@ -132,7 +157,7 @@ export function Log({ store, onNavigate }: Props) {
         </div>
 
         <ProjectPicker
-          projects={visibleProjects}
+          projects={pickableProjects}
           clients={activeClients}
           recentIds={recentIds}
           value={projectId}
