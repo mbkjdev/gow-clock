@@ -25,6 +25,8 @@ npm install
 npm run dev
 ```
 
+The app runs at http://localhost:5566 (fixed in `vite.config.ts`; it fails rather than picking another port if 5566 is taken). Add `http://localhost:5566` to Supabase → Authentication → URL Configuration → Redirect URLs so password-reset links work locally.
+
 ### 4. Deploy to Vercel
 
 Import the repo in Vercel (framework preset: Vite — auto-detected) and add the two `VITE_SUPABASE_*` environment variables in Project Settings → Environment Variables. `vercel.json` already rewrites all routes to `index.html`.
